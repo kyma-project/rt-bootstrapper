@@ -42,7 +42,7 @@ jobs:
           make test | tee rt-bootstrapper-unit-tests.txt
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rt-bootstrapper-unit-tests
           path: rt-bootstrapper-unit-tests.txt
@@ -84,7 +84,7 @@ jobs:
           set -o pipefail
           make test-e2e | tee rt-bootstrapper-e2e-tests.txt
       - name: Upload artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rt-bootstrapper-e2e-tests
           path: rt-bootstrapper-e2e-tests.txt
