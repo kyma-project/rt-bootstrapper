@@ -2,6 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended",
+    "helpers:pinGitHubActionDigests",
     "schedule:earlyMondays"
   ],
   "prHourlyLimit": 0,
@@ -37,6 +38,16 @@
       "matchUpdateTypes": ["minor", "patch"],
       "matchCurrentVersion": "!/^0/",
       "automerge": true
+    },
+    {
+      "description": "kyma-project/test-infra image-builder reusable workflow is consumed from main: main is protected (PR + image-builder team approval) and no tags/releases exist to pin to",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "kyma-project/test-infra"
+      ],
+      "enabled": false
     }
   ]
 }
