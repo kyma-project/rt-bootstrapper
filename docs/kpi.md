@@ -28,8 +28,6 @@ The table below gives a concise overview of all KPIs. The ID in each row links t
 | [KPI-6](#kpi-6--secret-sync-reconciliation-latency-p95) | Secret Sync Reconciliation Latency p95 | Performance | p95 time from namespace creation to the `registry-credentials` Secret being present and correct | How quickly new namespaces receive credentials after creation | Automated provisioning often deploys Pods immediately after namespace creation. A slow Secret sync causes immediate `ImagePullBackOff` before the first workload can start. |
 | [KPI-7](#kpi-7--component-availability-pod-uptime) | Component Availability (Pod Uptime) | Availability | Percentage of time the RT Bootstrapper Deployment has at least one Ready Pod, over a rolling 30-day window | Whether RT Bootstrapper is running and capable of processing requests | Any downtime causes silent mutation gaps and FIPS compliance gaps. The high PriorityClass should prevent eviction; unexpected restarts indicate resource or application bugs. |
 | [KPI-8](#kpi-8--test-coverage) | Test Coverage | Code Quality | Percentage of RT Bootstrapper Go code covered by unit and integration tests (CI measurement) | The team's ability to detect regressions before they reach production | RT Bootstrapper's correctness guarantees — idempotent mutations, correct annotation evaluation, valid TLS handling — are non-trivial and regression-prone. Low coverage means defects ship silently. |
-| [KPI-9](#kpi-9--critical-open-bug-age) | Critical Open Bug Age | Code Quality | Age of open GitHub Issues labelled `priority/critical` or `priority/high` without a merged fix | Whether the team is addressing high-priority defects promptly | RT Bootstrapper runs at cluster admission level; an unresolved critical bug affects every Pod created in a Kyma runtime. Without an explicit KPI, high-priority bugs accumulate behind feature work. |
-| [KPI-10](#kpi-10--mean-time-to-recovery-mttr) | Mean Time to Recovery (MTTR) | Code Quality | Rolling 90-day average time from incident declaration to confirmed resolution | The team's ability to recover from production issues | RT Bootstrapper incidents silently affect workloads without immediately visible failures, so a high MTTR amplifies the scope of every incident. It drives investment in runbooks, tooling, and automated recovery. |
 
 ## KPI Details
 
@@ -271,50 +269,6 @@ Coverage is reported per package and as an aggregate. Special attention to: webh
 **Actions — Warning:** Review recent PRs that reduced coverage. Focus new tests on idempotency edge cases, error recovery in Secret sync, `certwatcher` callback logic, and annotation precedence evaluation.
 
 **Actions — Critical:** Freeze new feature work until coverage exceeds 70%. Assign uncovered blocks as sprint tasks and treat as a quality incident.
-
----
-
-### KPI-9 — Critical Open Bug Age
-
-**Definition:** Age of open GitHub Issues labelled `priority/critical` or `priority/high` without a merged fix, measured from issue creation to PR merge or issue close.
-
-**Why this KPI:** RT Bootstrapper runs at cluster admission level; an unresolved critical bug affects every Pod created in a Kyma runtime. Without an explicit KPI, high-priority bugs accumulate behind feature work.
-
-**How to measure:** GitHub Issues with the relevant priority labels in this repository. Reported as median and maximum open age at the weekly team review.
-
-**Thresholds:**
-
-| Level | Value | Meaning |
-|-------|-------|---------|
-| Target | ≤ 5 business days | Issues are addressed promptly |
-| Warning | > 5 business days without an assignee or active fix | Bug is at risk of drifting indefinitely |
-| Critical | > 10 business days, or any critical bug stalled without progress | Accountability gap; requires escalation |
-
-**Actions — Warning:** Assign the bug to a specific engineer at the next standup. Break the fix into a minimally scoped PR to avoid stalling.
-
-**Actions — Critical:** Escalate to team lead. Re-evaluate whether the priority label is accurate — if it truly is critical, it displaces sprint work. Document the blocker explicitly if an external dependency is causing the delay.
-
----
-
-### KPI-10 — Mean Time to Recovery (MTTR)
-
-**Definition:** Rolling 90-day average time from incident declaration (or critical alert firing) to the point the affected KPI returns within its normal threshold.
-
-**Why this KPI:** RT Bootstrapper incidents — webhook downtime, mutation gaps, FIPS non-compliance — silently affect workloads without immediately visible failures, so a high MTTR amplifies the scope of every incident. It also drives investment decisions: a consistently high MTTR signals a need for better runbooks, on-call tooling, or automated recovery mechanisms.
-
-**How to measure:** Incident records (GitHub Issues tagged `incident` or equivalent tracking). Measured from the timestamp of the first alert or incident declaration to confirmed resolution. Reported as a rolling 90-day average.
-
-**Thresholds:**
-
-| Level | Value | Meaning |
-|-------|-------|---------|
-| Target | ≤ 4 h | Incidents are resolved quickly with minimal blast radius |
-| Warning | 4 h – 8 h | Recovery is slow; investigate bottlenecks in diagnosis or remediation |
-| Critical | > 8 h, or a single incident unresolved for an extended period | Systemic gap in runbooks, alerting, or on-call response |
-
-**Actions — Warning:** Review the last 3 incidents: which step took the most time? If diagnosis was slow, invest in better dashboards, alerting context, or runbooks. If remediation was slow, identify which manual steps could be automated or pre-approved.
-
-**Actions — Critical:** Hold a dedicated retrospective. Identify systemic gaps: missing runbook, insufficient alerting, unclear on-call responsibility, or external dependency. Create follow-up tasks with owners and due dates.
 
 ---
 
