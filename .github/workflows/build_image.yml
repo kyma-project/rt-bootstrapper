@@ -27,15 +27,24 @@ permissions: {}
 jobs:
   gate:
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request_target' && github.actor != 'renovate[bot]'
+    if: github.event_name == 'pull_request_target'
     environment: ${{ vars.PROTECTED_ENVIRONMENT }}
     steps:
+      - name: Require protected environment
+        # An empty environment name silently disables the approval requirement, so fail closed.
+        env:
+          PROTECTED_ENVIRONMENT: ${{ vars.PROTECTED_ENVIRONMENT }}
+        run: |
+          if [ -z "$PROTECTED_ENVIRONMENT" ]; then
+            echo "::error::vars.PROTECTED_ENVIRONMENT is not set; refusing to approve the image build"
+            exit 1
+          fi
       - name: Approve fork PR image build
         run: echo "Image build approved for fork PR"
 
   setup:
     needs: [gate]
-    if: ${{ !cancelled() && (needs.gate.result == 'success' || needs.gate.result == 'skipped') }}
+    if: ${{ !cancelled() && (needs.gate.result == 'success' || (github.event_name != 'pull_request_target' && needs.gate.result == 'skipped')) }}
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -64,7 +73,7 @@ jobs:
   build-image:
     name: run-image-builder
     needs: [setup, gate]
-    if: ${{ !cancelled() && needs.setup.result == 'success' && (needs.gate.result == 'success' || needs.gate.result == 'skipped') }}
+    if: ${{ !cancelled() && needs.setup.result == 'success' && (needs.gate.result == 'success' || (github.event_name != 'pull_request_target' && needs.gate.result == 'skipped')) }}
     permissions:
       id-token: write # This is required for requesting the JWT token
       contents: read
